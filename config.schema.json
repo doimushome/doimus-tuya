@@ -1,0 +1,336 @@
+{
+  "schema": {
+    "type": "object",
+    "groups": {
+      "project": {
+        "title": "Your Tuya project",
+        "description": "Create one at iot.tuya.com with Development Method \"Smart Home\", then link your Smart Life account under \"Link devices by app account\"."
+      },
+      "account": {
+        "title": "Your Smart Life account",
+        "description": "The account linked to that project. Doimus reads your devices, their state and their local keys with it."
+      },
+      "camera": {
+        "title": "Camera features (optional)",
+        "description": "Only needed for cameras. The User Code links the renewable connection that carries motion, battery and doorbell images."
+      }
+    },
+    "properties": {
+      "name": {
+        "type": "string",
+        "title": "Name",
+        "required": true,
+        "default": "Tuya"
+      },
+      "options": {
+        "title": "Connection Mode",
+        "type": "object",
+        "required": true,
+        "properties": {
+          "mode": {
+            "title": "Mode",
+            "description": "Local + Cloud controls devices over your LAN and falls back to the cloud for anything the LAN cannot reach. Cloud only skips the LAN entirely.",
+            "type": "string",
+            "default": "both",
+            "oneOf": [
+              { "title": "Local + Cloud (recommended)", "enum": ["both"] },
+              { "title": "Cloud only", "enum": ["cloud"] }
+            ]
+          },
+          "projectType": {
+            "title": "Project Type (Development Method)",
+            "description": "How your IoT project was created. \"Smart Home\" is the normal choice; \"Custom\" is only for projects whose devices you own outright rather than linked from the app.",
+            "type": "string",
+            "default": "2",
+            "oneOf": [
+              { "title": "Custom", "enum": ["1"] },
+              { "title": "Smart Home", "enum": ["2"] }
+            ],
+            "required": true,
+            "advanced": true
+          },
+          "accessId": {
+            "title": "Access ID",
+            "description": "The Access ID of that project.",
+            "type": "string",
+            "required": true,
+            "group": "project",
+            "helpUrl": "https://iot.tuya.com/"
+          },
+          "accessKey": {
+            "title": "Access Secret",
+            "description": "The Access Secret of the same project.",
+            "type": "string",
+            "format": "password",
+            "required": true,
+            "group": "project",
+            "helpUrl": "https://iot.tuya.com/"
+          },
+          "username": {
+            "title": "Account email",
+            "description": "The email or phone you sign in to Smart Life with.",
+            "type": "string",
+            "required": true,
+            "group": "account",
+            "showWhen": { "field": "options.projectType", "equals": "2" }
+          },
+          "password": {
+            "title": "Account password",
+            "description": "Stored encrypted on your hub; used only to sign in to Tuya's cloud.",
+            "type": "string",
+            "format": "password",
+            "required": true,
+            "group": "account",
+            "showWhen": { "field": "options.projectType", "equals": "2" }
+          },
+          "countryCode": {
+            "title": "Country code",
+            "description": "The number from your Smart Life account's region, e.g. 49 for Germany, 1 for the US, 44 for the UK. Pick it from the list or type it.",
+            "type": "integer",
+            "minimum": 1,
+            "required": true,
+            "group": "account",
+            "showWhen": { "field": "options.projectType", "equals": "2" }
+          },
+          "endpoint": {
+            "title": "Tuya API endpoint override",
+            "description": "Optional regional Tuya OpenAPI base URL. Leave empty to derive it from the country code.",
+            "type": "string",
+            "advanced": true
+          },
+          "appSchema": {
+            "title": "App",
+            "description": "Which app your account uses. Smart Life unless you installed Tuya Smart.",
+            "type": "string",
+            "default": "smartlife",
+            "advanced": true,
+            "oneOf": [
+              { "title": "Smart Life", "enum": ["smartlife"] },
+              { "title": "Tuya Smart", "enum": ["tuyaSmart"] }
+            ],
+            "showWhen": { "field": "options.projectType", "equals": "2" }
+          },
+          "userCode": {
+            "title": "Tuya User Code",
+            "description": "Smart Life → Me → Account and Security → User Code. Needed only for cameras: it links the renewable connection that carries motion, battery and doorbell images, so nothing depends on a re-scan every 3 days. You can also add it later from the plugin actions.",
+            "type": "string",
+            "format": "password",
+            "group": "camera",
+            "showWhen": { "field": "options.projectType", "equals": "2" }
+          },
+          "local": {
+            "title": "Local LAN",
+            "type": "object",
+            "advanced": true,
+            "showWhen": { "field": "options.mode", "equals": "both" },
+            "description": "Control devices over your LAN using keys from the account link.",
+            "properties": {
+              "subnet": {
+                "title": "LAN subnet to scan",
+                "type": "string",
+                "advanced": true,
+                "placeholder": "192.168.1",
+                "description": "Your LAN prefix (e.g. 192.168.1); the plugin sweeps it to find each device's local address."
+              },
+              "rediscoverInterval": {
+                "title": "Rediscover interval (seconds)",
+                "description": "How often hybrid mode re-scans the LAN for local devices (0 disables).",
+                "type": "integer",
+                "default": 900,
+                "minimum": 0,
+                "advanced": true
+              },
+              "device22": {
+                "title": "Use device22 DP query",
+                "description": "Ask devices for named datapoints when a normal state query is rejected. Usually leave off; enable only for devices with this Tuya protocol quirk.",
+                "type": "boolean",
+                "default": false,
+                "advanced": true
+              },
+              "devices": {
+                "title": "Local device addresses",
+                "type": "array",
+                "advanced": true,
+                "description": "Optional manual device overrides. Account-linked devices are provisioned automatically; add an entry only to pin an address or provide a key for a device the account link does not cover.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "tuyaDeviceId": { "title": "Device ID", "type": "string", "description": "Required for a manual device pin; account-provisioned devices need no entry here." },
+                    "ip": { "title": "LAN Address", "type": "string", "description": "The device's address on your LAN." },
+                    "tuyaKey": { "title": "Local Key (32 hex chars)", "type": "string", "format": "password", "description": "Only needed for a device the account link does not cover." },
+                    "name": { "title": "Name", "type": "string" },
+                    "protocolVersion": {
+                      "title": "Protocol Version",
+                      "type": "string",
+                      "oneOf": [
+                        { "title": "3.1", "enum": ["3.1"] },
+                        { "title": "3.2", "enum": ["3.2"] },
+                        { "title": "3.3", "enum": ["3.3"] },
+                        { "title": "3.4", "enum": ["3.4"] },
+                        { "title": "3.5", "enum": ["3.5"] }
+                      ]
+                    },
+                    "category": {
+                      "title": "Override Category",
+                      "description": "Used when this device has no account-provided model.",
+                      "type": "string"
+                    },
+                    "switchCount": {
+                      "title": "Switch Count",
+                      "description": "Number of switch channels for a manually configured device without an account-provided model.",
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "dpMapping": {
+                      "title": "DP Mapping (JSON object)",
+                      "description": "Custom DP code-to-ID map for a manually configured device without an account-provided model, e.g. {\"switch_1\":1}.",
+                      "type": "object",
+                      "placeholder": "{}"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "statusPollSeconds": {
+            "title": "State refresh interval (seconds)",
+            "description": "How often devices are re-read to keep their state fresh if a push update is missed.",
+            "type": "integer",
+            "default": 60,
+            "minimum": 15,
+            "advanced": true
+          },
+          "energyPollInterval": {
+            "title": "Energy meter polling interval (milliseconds)",
+            "description": "How often cumulative energy readings are refreshed. Minimum 5000 ms.",
+            "type": "integer",
+            "default": 30000,
+            "minimum": 5000,
+            "advanced": true
+          },
+          "streamAllocBootDelay": {
+            "title": "Camera stream allocation boot delay (milliseconds)",
+            "description": "Delay before requesting camera stream allocation after boot.",
+            "type": "integer",
+            "default": 30000,
+            "minimum": 1000,
+            "advanced": true
+          },
+          "wakeBudgetMs": {
+            "title": "Battery camera wake budget (milliseconds)",
+            "description": "Maximum time spent waking a battery camera before allocating its stream.",
+            "type": "integer",
+            "default": 120000,
+            "minimum": 1000,
+            "advanced": true
+          },
+          "p2pLanScanBudgetMs": {
+            "title": "Camera P2P LAN scan budget (milliseconds)",
+            "description": "Maximum time spent scanning the LAN for a camera peer address.",
+            "type": "integer",
+            "default": 12000,
+            "minimum": 1000,
+            "advanced": true
+          },
+          "exposeScenes": {
+            "title": "Expose home scenes",
+            "description": "Add Smart Life scenes (for example \"Open all\") as switches in Doimus. Off by default: scenes are automations, not devices.",
+            "type": "boolean",
+            "default": false
+          },
+          "homeWhitelist": {
+            "title": "Home IDs to include",
+            "description": "Optional list of Tuya home IDs to import. Leave empty to include all homes.",
+            "type": "array",
+            "advanced": true,
+            "items": { "title": "Home ID", "type": "string" }
+          },
+          "deviceOverrides": {
+            "title": "Device Override Configs",
+            "type": "array",
+            "advanced": true,
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "title": "ID",
+                  "description": "Device ID, Product ID, or `global`",
+                  "type": "string",
+                  "required": true
+                },
+                "category": {
+                  "title": "Category",
+                  "description": "Category code or `hidden`",
+                  "type": "string"
+                },
+                "schema": {
+                  "title": "Schema Override Configs",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "title": "DP Code",
+                        "type": "string",
+                        "required": true
+                      },
+                      "newCode": { "title": "New DP Code", "type": "string" },
+                      "type": {
+                        "title": "New DP Type",
+                        "type": "string",
+                        "default": "",
+                        "oneOf": [
+                          { "title": "Boolean", "enum": ["Boolean"] },
+                          { "title": "Integer", "enum": ["Integer"] },
+                          { "title": "Enum", "enum": ["Enum"] },
+                          { "title": "String", "enum": ["String"] },
+                          { "title": "Json", "enum": ["Json"] },
+                          { "title": "Raw", "enum": ["Raw"] }
+                        ]
+                      },
+                      "property": {
+                        "title": "New DP Property",
+                        "type": "object",
+                        "properties": {
+                          "min": { "title": "Minimum", "type": "integer" },
+                          "max": { "title": "Maximum", "type": "integer" },
+                          "scale": { "title": "Scale", "type": "integer" },
+                          "step": { "title": "Step", "type": "integer" },
+                          "range": {
+                            "title": "Range",
+                            "type": "array",
+                            "items": { "title": "Value", "type": "string" }
+                          },
+                          "mask": {
+                            "title": "Bit mask",
+                            "type": "integer",
+                            "description": "Decimal bit mask used to extract a field from an integer DP."
+                          },
+                          "mask_signed": { "title": "Signed bit field", "type": "boolean" }
+                        }
+                      },
+                      "mapping": {
+                        "title": "DP Value Mapping (JSON)",
+                        "type": "string",
+                        "placeholder": "[{\"dps_val\":1,\"value\":\"open\"},{\"dps_val\":2,\"value\":\"closed\"}]",
+                        "description": "JSON array of mapping objects. Entries support dps_val, value, invert, value_redirect, value_mirror, mask/mask_signed, constraint and conditions. Values may be strings or numbers."
+                      },
+                      "hidden": { "title": "Hidden", "type": "boolean" }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "debug": {
+            "title": "Enable Debug Logging",
+            "description": "Verbose API and device logs. Useful when something is not working; noisy otherwise.",
+            "type": "boolean",
+            "default": false,
+            "advanced": true
+          }
+        }
+      }
+    }
+  }
+}

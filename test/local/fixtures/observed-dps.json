@@ -1,0 +1,93 @@
+{
+  "_comment": "Captured from a dev hub on 2026-09-22 (doimus-tuya plugin energy-poll log lines), then generalised: device names, LAN addresses and device ids are synthetic. Kept as fixtures for the DP-layer work.",
+  "captured_at": "2026-09-22",
+  "source": "doimus-core dev hub, plugin doimus-tuya, DOIMUS_LOG_LEVEL=debug",
+  "devices": [
+    {
+      "name": "Energy Meter",
+      "doimus_type": "outlet",
+      "transport": "wifi",
+      "capabilities": ["on", "current", "power", "voltage"],
+      "observed_dps": [
+        "switch_1",
+        "countdown_1",
+        "add_ele",
+        "cur_current",
+        "cur_power",
+        "cur_voltage"
+      ],
+      "sample_status": {
+        "switch_1": true,
+        "countdown_1": 0,
+        "add_ele": 7,
+        "cur_current": 1628,
+        "cur_power": 35772,
+        "cur_voltage": 23846
+      },
+      "mapped_state": {
+        "on": true,
+        "current": 1.628,
+        "power": 357.72,
+        "voltage": 238.46
+      }
+    },
+    {
+      "name": "Zigbee Plug",
+      "doimus_type": "outlet",
+      "transport": "zigbee-via-tuya-hub",
+      "capabilities": ["on", "current", "power", "voltage", "child_lock"],
+      "observed_dps": [
+        "switch_1",
+        "countdown_1",
+        "add_ele",
+        "cur_current",
+        "cur_power",
+        "cur_voltage",
+        "voltage_coe",
+        "electric_coe",
+        "power_coe",
+        "electricity_coe",
+        "fault",
+        "relay_status",
+        "child_lock"
+      ],
+      "sample_status": {
+        "switch_1": true,
+        "countdown_1": 0,
+        "add_ele": 70,
+        "cur_current": 48,
+        "cur_power": 30,
+        "cur_voltage": 2330,
+        "voltage_coe": 0,
+        "electric_coe": 0,
+        "power_coe": 0,
+        "electricity_coe": 0,
+        "fault": 0,
+        "relay_status": "power_off",
+        "child_lock": false
+      },
+      "mapped_state": {
+        "on": false,
+        "current": 48,
+        "power": 3,
+        "voltage": 233,
+        "child_lock": false,
+        "online": false
+      },
+      "notes": "Same DP names as the Wi-Fi plug despite being Zigbee — evidence that one DP vocabulary spans both transports. Also: the plugin maps bogus motion/doorbell keys for this device (bug)."
+    }
+  ],
+  "network": {
+    "subnet": "192.168.50.0/24",
+    "lan_control_port": 6668,
+    "reachable_from_hub_container": ["192.168.50.11", "192.168.50.12", "192.168.50.13"],
+    "reachable_from_macos_host": [],
+    "passive_udp_discovery_host": [],
+    "camera_addresses": {
+      "Magic S1": "203.0.113.9:6668 (public; ECONNREFUSED)",
+      "Doorbell camera": "battery; not reachable"
+    }
+  },
+  "unmapped_mqtt_device": "bf00000000000000000004",
+  "pending": "product_id/productKey and protocol version per device (not stored by the hub) — needed for DP-database matching"
+}

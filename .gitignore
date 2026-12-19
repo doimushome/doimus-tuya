@@ -1,0 +1,26 @@
+node_modules/
+*.log
+.env
+.env.test
+.env.*.local
+webrtc-auto-*.json
+webrtc-auto-*.log
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.pfx
+*.p12
+credentials*
+
+# Runtime state — these carry the account credential and device keys
+*session*.json
+*cache*.json
+*sharing*.json
+doimus-tuya-*.json
+data/persist/
+*.db
+

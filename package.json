@@ -1,0 +1,55 @@
+{
+  "name": "doimus-tuya",
+  "version": "0.1.0",
+  "description": "Doimus plugin for Tuya/Smart Life devices — Cloud + Local LAN + Hybrid mode",
+  "license": "MIT",
+  "main": "src/index.js",
+  "doimus": {
+    "type": "native",
+    "permissions": [
+      "camera"
+    ],
+    "actions": [
+      {
+        "name": "tuya.sharing.start",
+        "label": "Link renewable account",
+        "scope": "plugin"
+      }
+    ],
+    "setup": {
+      "_comment": "The setup flow IS the renewable link now. The 72h app-gateway session is gone: camera DP reports (motion images, battery, doorbell) arrive over Device Sharing, whose QR buys a credential that renews itself, so the one flow a user ever runs is tuya.sharing.start. Live view rides the OpenAPI wake + the hub relay (relay_start), never the app broker, so nothing else needs the setup page. Declaring the sharing pair here means the app's setup page renders the sharing QR directly.",
+      "start_action": "tuya.sharing.start",
+      "status_action": "tuya.sharing.status",
+      "prompt": "Link once — the credential renews itself. It takes about a minute, and nothing changes in your Smart Life app.",
+      "app_name": "Smart Life",
+      "app_schemes": [
+        "smartlife",
+        "tuyaSmart"
+      ],
+      "steps": [
+        "Open the Smart Life app.",
+        "Tap Me, then the scan icon at the top right.",
+        "Scan the code below.",
+        "Approve the account sharing request."
+      ]
+    }
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "mqtt": "^5.15.2"
+  },
+  "devDependencies": {
+    "@ffmpeg-installer/ffmpeg": "^1.1.0"
+  },
+  "allowScripts": {
+    "@ffmpeg-installer/darwin-arm64@4.1.5": true
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/doimushome/doimus-tuya.git"
+  },
+  "bugs": "https://github.com/doimushome/doimus-tuya/issues",
+  "homepage": "https://github.com/doimushome/doimus-tuya#readme"
+}

@@ -1,0 +1,31 @@
+# gitleaks configuration — see https://github.com/gitleaks/gitleaks
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Dependencies and build output are not first-party source"
+paths = [
+  '''node_modules''',
+  '''/dist/''',
+  '''/build/''',
+  '''\\.astro/''',
+]
+
+[[rules]]
+id = "generic-api-key"
+  [rules.allowlist]
+  description = "Test fixtures carry synthetic keys and reference-implementation vectors, not real credentials"
+  paths = ['''^test/''']
+
+# The built-in `generic-api-key` rule does not fire on a Device-Sharing user
+# code: its keyword list covers "key", "token" and "secret", but not "code".
+# A real user code was therefore committed under `test/` without the scanner
+# ever seeing it. This rule covers that class directly, and it carries no path
+# allowlist on purpose — a live credential in the test tree is exactly what it
+# is here to catch.
+[[rules]]
+id = "tuya-user-code"
+description = "A Smart Life Device-Sharing user code — it mints an access/refresh token pair for the account"
+regex = '''(?i)user_?code['"]?\s*[:=]\s*['"]([A-Za-z0-9]{7,})['"]'''
+secretGroup = 1
+keywords = ["usercode", "user_code"]

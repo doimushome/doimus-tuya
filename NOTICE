@@ -1,0 +1,131 @@
+doimus-tuya
+Copyright 2024-2026 Matteo Crippa
+
+This product includes software originally developed by third parties.
+
+------------------------------------------------------------------------------
+
+homebridge-tuya-platform
+https://github.com/0x5e/homebridge-tuya-platform
+Licence: MIT
+Source:  src/shared/Logger.js, src/shared/TuyaDevice.js, src/shared/TuyaDeviceManager.js, src/shared/TuyaHybridDeviceManager.js, src/cloud/api/TuyaOpenAPI.js, src/cloud/api/TuyaOpenMQ.js
+
+Modified for Doimus:
+Doimus-native port. The upstream's device managers, device model, logger and cloud API clients were carried across from TypeScript to JavaScript and adapted to the Doimus plugin lifecycle and local-first discovery. The upstream's own protocol layer is not part of this plugin — see the tinytuya entry below.
+
+The MIT License (MIT)
+
+Copyright (c) 2014-2021 Tuya Inc.
+Permission is hereby granted, free of charge, to any person obtaining a copy 
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is 
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in 
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR 
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, 
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL 
+THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER 
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING 
+FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER 
+DEALINGS IN THE SOFTWARE.
+
+------------------------------------------------------------------------------
+
+tinytuya
+https://github.com/jasonacox/tinytuya
+Licence: MIT
+Source:  src/local/protocol/, src/local/LocalDevice.js, src/local/LocalDeviceManager.js, src/local/TuyaDiscovery.js, src/local/protocol-detect.js, src/camera/TuyaP2P.js
+
+Modified for Doimus:
+Protocol reference. The local protocol layer was written independently and then checked against tinytuya by building the same logical frame with both implementations and byte-comparing the results across 5 protocol versions and 23 command codes; see docs/tinytuya-alignment.md. No code copied.
+
+MIT License
+
+Copyright (c) 2024 Jason Cox
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+------------------------------------------------------------------------------
+
+go2rtc
+https://github.com/AlexxIT/go2rtc
+Licence: MIT
+Source:  src/camera/WebRTCSignaling.js, src/camera/openapi-wake.js
+
+Modified for Doimus:
+The WebRTC signalling client is a port of go2rtc's pkg/tuya/mqtt.go, re-expressed in JavaScript for the Doimus camera plugin. The wake path follows go2rtc's approach.
+
+MIT License
+
+Copyright (c) 2022 Alexey Khit
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+------------------------------------------------------------------------------
+
+pytapo
+https://github.com/JurajNyiri/pytapo
+Licence: MIT
+
+Modified for Doimus:
+Protocol reference only. No code copied.
+
+MIT License
+
+Copyright (c) 2020 Juraj Nyíri
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
