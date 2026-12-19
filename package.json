@@ -38,7 +38,7 @@
     "test": "node --test test/*.test.js"
   },
   "dependencies": {
-    "mqtt": "^5.15.2"
+    "mqtt": "^5.18.0"
   },
   "devDependencies": {
     "@ffmpeg-installer/ffmpeg": "^1.1.0"
