@@ -898,7 +898,7 @@ const CAPABILITY_MATRIX = {
     // writes for it). A camera without one can never be switched.
     { caps: "on", test: (s) => s.some((c) => c && isWritableDp(c) && (c.code === "light" || `${c.code}`.startsWith("switch"))) },
     { caps: "doorbell", test: (s) => hasAnyCode(s, CAMERA_DOORBELL_DPS) },
-    { caps: "motion", test: (s) => hasAnyCode(s, SENSOR_MOTION_DPS) },
+    { caps: "motion", test: (s) => hasAnyCode(s, MOTION_DP_CODES) },
     { caps: "battery", test: (s) => s.some((c) => c.code === "battery_percentage" || c.code === "battery_state" || c.code === "battery_value") },
     { caps: "night_vision", test: (s) => s.some((c) => (c.code === "night_vision" || c.code === "infrared_led" || c.code === "night_mode" || c.code === "basic_nightvision") && isWritableDp(c)) },
     { caps: "recording", test: (s) => s.some((c) => (c.code === "record_switch" || c.code === "recording_switch" || c.code === "record_state" || c.code === "ipc_record" || c.code === "motion_record") && isWritableDp(c)) },

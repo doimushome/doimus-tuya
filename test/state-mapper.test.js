@@ -422,6 +422,14 @@ test("determineCapabilities — a camera gains on only with a writable power DP"
   assert.ok(!determineCapabilities(peephole).includes("on"));
 });
 
+test("determineCapabilities — camera motion capability from a camera motion DP", () => {
+  const device = makeDevice("ksdjml", [
+    makeSchema("record_switch", "Boolean", { mode: "rw" }),
+    makeSchema("movement_detect_pic", "String"),
+  ]);
+  assert.ok(determineCapabilities(device).includes("motion"));
+});
+
 // A ksdjml video peephole: the specs API refuses it, so
 // buildFallbackSchema derives its schema from the DPs the device
 // last reported — every one of them read-only. Read-only DPs can be
