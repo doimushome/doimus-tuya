@@ -287,7 +287,7 @@ async function resolveAddresses(devices, subnet, options) {
   }
 
   const sweep = opts.sweepHosts || sweepHosts;
-  const liveHosts = await sweep(subnet, opts.sweepOptions);
+  const liveHosts = await sweep(subnet);
   if (discovery && liveHosts.length > 0) await discovery.probeHosts(liveHosts);
   await new Promise((r) => setTimeout(r, opts.announceWaitMs === undefined ? 2500 : opts.announceWaitMs));
 
@@ -323,9 +323,8 @@ async function resolveAddresses(devices, subnet, options) {
     matched.devices.filter((d) => d.lanMatched && d.ip).map((d) => d.ip),
   );
   const remainingIps = liveHosts.filter((ip) => !claimedIps.has(ip));
-  const remainingCandidates = candidates.filter(
-    (d) => !matched.devices.some((m) => m.id === d.id && m.lanMatched),
-  );
+  const matchedIds = new Set(matched.devices.filter((d) => d.lanMatched).map((d) => d.id));
+  const remainingCandidates = candidates.filter((d) => !matchedIds.has(d.id));
   if (remainingIps.length > 0 && remainingCandidates.length > 0) {
     const ordered = [
       ...remainingCandidates.filter((d) => isGateway(d)),

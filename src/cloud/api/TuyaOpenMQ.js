@@ -407,15 +407,11 @@ class TuyaOpenMQ {
     // Tuya Cloud now authenticates v2.0 messages with the decimal timestamp as
     // ASCII; older messages carried the same value as a 6-byte big-endian
     // buffer. Try both, so neither generation of message is dropped.
-    const aads = [];
-    if (t !== undefined && t !== null) aads.push(Buffer.from(String(t), "utf8"));
     const legacy = Buffer.allocUnsafe(6);
     legacy.writeUIntBE(Number(t) || 0, 0, 6);
-    aads.push(legacy);
-    for (const aad of aads) {
+    for (const aad of [Buffer.from(String(t), "utf8"), legacy]) {
       try {
-        const decoded = decryptGCM(data_buffer, key, iv_buffer, tag, aad).toString("utf8");
-        if (this._isValidJson(decoded)) return decoded;
+        return decryptGCM(data_buffer, key, iv_buffer, tag, aad).toString("utf8");
       } catch (_) {
         /* try the next AAD form */
       }
