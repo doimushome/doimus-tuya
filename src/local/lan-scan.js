@@ -65,7 +65,11 @@ async function sweepHosts(prefix, options) {
   const opts = options || {};
   const port = opts.port || TUYA_PORT;
   const timeoutMs = opts.timeoutMs || 800;
-  const concurrency = opts.concurrency || 64;
+  // Embedded devices (the Zigbee gateway, ESP32 plugs) start refusing SYNs
+  // once their small listen backlog overflows, so a high-concurrency sweep
+  // reports them missing intermittently. Probing a handful at a time keeps
+  // every live host in the result.
+  const concurrency = opts.concurrency || 16;
 
   const network = networkPrefix(prefix);
   if (!network) return [];
@@ -282,9 +286,10 @@ async function resolveAddresses(devices, subnet, options) {
     discovery.start();
   }
 
-  const liveHosts = await sweepHosts(subnet);
+  const sweep = opts.sweepHosts || sweepHosts;
+  const liveHosts = await sweep(subnet, opts.sweepOptions);
   if (discovery && liveHosts.length > 0) await discovery.probeHosts(liveHosts);
-  await new Promise((r) => setTimeout(r, 2500));
+  await new Promise((r) => setTimeout(r, opts.announceWaitMs === undefined ? 2500 : opts.announceWaitMs));
 
   let matched = matchAddresses(devices, seen);
 
@@ -309,28 +314,42 @@ async function resolveAddresses(devices, subnet, options) {
   const childKeys = gatewayKeys(devices);
   const isGateway = (device) => childKeys.has(device.local_key);
 
-  if (matched.devices.every((d) => !d.lanMatched) && liveHosts.length > 0 && candidates.length > 0) {
-    // The gateway is the one address that unlocks every device behind it, and a
-    // device that never answers — a sleeping battery camera burns five timeouts
-    // at every address — eats the budget the hub needs, so the hub is dialled
-    // before anything else.
+  // Announcements often name only the devices that spoke during the short
+  // window, and a gateway can stay silent for it. Do not stop at that: try the
+  // keys of every still-unmatched direct device against the live addresses no
+  // announcement claimed, gateway first — it is the one address that unlocks
+  // every Zigbee device behind it.
+  const claimedIps = new Set(
+    matched.devices.filter((d) => d.lanMatched && d.ip).map((d) => d.ip),
+  );
+  const remainingIps = liveHosts.filter((ip) => !claimedIps.has(ip));
+  const remainingCandidates = candidates.filter(
+    (d) => !matched.devices.some((m) => m.id === d.id && m.lanMatched),
+  );
+  if (remainingIps.length > 0 && remainingCandidates.length > 0) {
     const ordered = [
-      ...candidates.filter((d) => isGateway(d)),
-      ...candidates.filter((d) => !isGateway(d)),
+      ...remainingCandidates.filter((d) => isGateway(d)),
+      ...remainingCandidates.filter((d) => !isGateway(d)),
     ];
-    const placed = await matchByKey(ordered, liveHosts, { ...opts, childIds, isGateway });
+    const placed = await matchByKey(ordered, remainingIps, {
+      ...opts,
+      childIds,
+      isGateway,
+    });
     if (placed.size > 0) {
       matched = {
-        devices: devices.map((d) => {
+        devices: matched.devices.map((d) => {
           const at = placed.get(d.id);
-          if (!at) return Object.assign({}, d, { ip: "", lanMatched: false });
+          if (!at) return d;
           return Object.assign({}, d, {
             ip: at.ip,
             version: at.version || d.version,
             lanMatched: true,
           });
         }),
-        unmatched: devices.filter((d) => !placed.has(d.id)).map((d) => d.id),
+        unmatched: matched.devices
+          .filter((d) => !d.lanMatched && !placed.has(d.id))
+          .map((d) => d.id),
       };
     }
   }

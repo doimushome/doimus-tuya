@@ -9,6 +9,7 @@ const {
   matchAddresses,
   matchByKey,
   networkPrefix,
+  resolveAddresses,
   sweepHosts,
   gatewayKeys,
   DEFAULT_PROBE_TIMEOUT_MS,
@@ -201,6 +202,41 @@ test("gatewayKeys names the device its sub-devices share a key with", () => {
     { id: "plug", local_key: "OTHER" },
   ]);
   assert.deepEqual([...keys], ["KEY"]);
+});
+
+// One device announcing on UDP used to skip the key trial for the rest, which
+// left a quiet Zigbee gateway (and every child behind it) without a local
+// address for the life of the process.
+test("resolveAddresses still key-matches an unannounced gateway after another device announced", async () => {
+  const devices = [
+    { id: "plug", name: "Plug", local_key: "p".repeat(16), ip: "" },
+    { id: "hub", name: "Hub", local_key: "h".repeat(16), ip: "" },
+    { id: "blind", name: "Blind", local_key: "h".repeat(16), node_id: "a000000000000001", ip: "" },
+  ];
+  class AnnounceDiscovery extends EventEmitter {
+    start() {
+      setTimeout(() => this.emit("discover", { id: "plug", ip: "10.0.0.5", version: "3.4" }), 1);
+    }
+    async probeHosts() {}
+    stop() {}
+  }
+
+  const result = await resolveAddresses(devices, "10.0.0.0/24", {
+    discovery: new AnnounceDiscovery(),
+    announceWaitMs: 10,
+    timeoutMs: 30,
+    sweepHosts: async () => ["10.0.0.5", "10.0.0.9"],
+    createDevice: (device, ip, version) =>
+      new FakeDevice(device.id, version, device.id === "hub" && ip === "10.0.0.9"),
+  });
+
+  const byId = Object.fromEntries(result.devices.map((d) => [d.id, d]));
+  assert.equal(byId.plug.ip, "10.0.0.5");
+  assert.equal(byId.plug.lanMatched, true);
+  assert.equal(byId.hub.ip, "10.0.0.9", "the gateway must be matched by its key");
+  assert.equal(byId.hub.lanMatched, true);
+  assert.equal(byId.blind.lanMatched, false, "a child carries no address of its own");
+  assert.equal(result.matched, 2);
 });
 
 // The old 1.2 s sat below the reference's own timeouts, so a device that took
