@@ -72,3 +72,15 @@ test("child payloads are wired for hub sub-devices", () => {
   assert.equal(modernCmd, 13, "a child command on a v3.4 gateway uses cmd 13");
   modern.disconnect();
 });
+
+test("the socket idle timeout follows the relaxed heartbeat gap", () => {
+  const device = make("3.4");
+  const timeouts = [];
+  device.socket = { destroyed: false, setTimeout: (ms) => timeouts.push(ms) };
+  device.answered = true;
+  device._lastChangeAt = Date.now() - 4 * 60 * 1000; // past the idle threshold
+  device._schedulePing();
+  assert.deepEqual(timeouts, [50 * 1000], "a 45s idle beat needs a timeout above it");
+  device._stopPinging();
+  device.socket = null;
+});

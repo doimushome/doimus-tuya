@@ -201,8 +201,10 @@ class LocalDeviceManager extends TuyaDeviceManager {
 
   _childOf(hubId, childId) {
     const ids = this._hubChildren.get(hubId) || [];
-    return this.getDevice(ids.find((id) => id === childId)) ||
-      this.devices.find((d) => d.isChild && d.node_id === childId);
+    const wired = ids.find((id) => id === childId);
+    return (wired && this.getDevice(wired)) ||
+      this.devices.find((d) => d.isChild && d.node_id === childId) ||
+      null;
   }
 
   stopLocalDevices() {
@@ -228,6 +230,14 @@ class LocalDeviceManager extends TuyaDeviceManager {
     cfg.id = cfg.tuyaDeviceId || cfg.id;
     cfg.key = cfg.tuyaKey || cfg.key;
     cfg.version = cfg.protocolVersion || cfg.version;
+    // A config entry without an id is a leftover template (the settings UI can
+    // leave a bare `{ dpMapping: {} }` behind). Registering it creates a device
+    // with id undefined, which getDevice(undefined) can hand out for any
+    // unknown child frame and which the hub cannot map back to a device.
+    if (!cfg.id) {
+      this.log.warn("Ignoring a local device entry with no id");
+      return;
+    }
     const existing = this.devices.find((d) => d.id === cfg.id);
     if (existing) return;
 

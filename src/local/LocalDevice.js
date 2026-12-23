@@ -458,6 +458,11 @@ class LocalDevice extends EventEmitter {
   _schedulePing() {
     if (this.pingTimer) clearTimeout(this.pingTimer);
     const gap = this._currentPingGap();
+    // The socket idle timeout must outlast the beat it is waiting for. The
+    // relaxed idle gap is longer than the fixed 15s handshake timeout, so
+    // leaving that timeout in place disconnected a healthy, quiet device
+    // every time the heartbeat slowed down.
+    if (this.socket && !this.socket.destroyed) this.socket.setTimeout(gap + 5000);
     this.pingTimer = setTimeout(() => {
       this.pingTimer = null;
       if (!this.connected || !this.socket || this.socket.destroyed) {

@@ -50,6 +50,20 @@ function attach(manager, deviceId) {
   return { device, connection };
 }
 
+test("a local device entry with no id is ignored", () => {
+  const manager = managerWith([{ dpMapping: {} }]);
+  assert.equal(manager.devices.length, 0);
+  assert.equal(manager.getDevice(undefined), undefined);
+});
+
+test("an unknown child frame does not resolve to a phantom device", () => {
+  const manager = managerWith([
+    { tuyaDeviceId: "gateway", tuyaKey: "0123456789abcdef", ip: "10.0.0.1", protocolVersion: "3.4" },
+    { dpMapping: {} },
+  ]);
+  assert.equal(manager._childOf("gateway", "a000000000000001"), null);
+});
+
 test("a stored version is kept while the device never reaches the socket", () => {
   const manager = managerWith([
     { tuyaDeviceId: "d1", tuyaKey: "0123456789abcdef", ip: "10.0.0.1", protocolVersion: "3.5" },
