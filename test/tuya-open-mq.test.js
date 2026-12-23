@@ -19,13 +19,13 @@ function makeLogger() {
   return new PrefixLogger({ info() {}, warn() {}, error() {}, debug() {} }, "Test");
 }
 
-function encodeV2Message(plaintext, password, t) {
+function encodeV2Message(plaintext, password, t, aad = null) {
   const key = Buffer.from(password.substring(8, 24));
   const iv = crypto.randomBytes(12);
   const cipher = crypto.createCipheriv("aes-128-gcm", key, iv);
   const buf = Buffer.allocUnsafe(6);
   buf.writeUIntBE(t, 0, 6);
-  cipher.setAAD(buf);
+  cipher.setAAD(aad || buf);
   const encrypted = Buffer.concat([cipher.update(plaintext, "utf8"), cipher.final()]);
   const tag = cipher.getAuthTag();
   const ivLen = Buffer.allocUnsafe(4);
@@ -49,6 +49,19 @@ test("_decodeMQMessage — decodes v2.0 (GCM) message when version is 2.0", () =
     status: [{ code: "switch_1", value: true, t: V1_T }],
   });
   const encoded = encodeV2Message(plaintext, TEST_PASSWORD, V1_T);
+  const mq = new TuyaOpenMQ({}, makeLogger(), false);
+  mq.version = "2.0";
+  const decoded = mq._decodeMQMessage(encoded, TEST_PASSWORD, V1_T);
+  assert.ok(decoded, "expected a decoded string");
+  assert.deepEqual(JSON.parse(decoded), JSON.parse(plaintext));
+});
+
+test("_decodeMQMessage — decodes v2.0 message authenticated with the timestamp string", () => {
+  const plaintext = JSON.stringify({
+    devId: "test-dev",
+    status: [{ code: "percent_control", value: 40, t: V1_T }],
+  });
+  const encoded = encodeV2Message(plaintext, TEST_PASSWORD, V1_T, Buffer.from(String(V1_T)));
   const mq = new TuyaOpenMQ({}, makeLogger(), false);
   mq.version = "2.0";
   const decoded = mq._decodeMQMessage(encoded, TEST_PASSWORD, V1_T);
