@@ -57,6 +57,35 @@ test("a device that drops off the network is announced disconnected", async (t) 
   assert.equal(seen.length, 1, "an explicit disconnect must not announce it again");
 });
 
+test("a socket that is accepted and closed during handshake still reports socketConnect", async (t) => {
+  const { server, port } = await startServer((socket) => {
+    setTimeout(() => socket.destroy(), 30);
+  });
+  t.after(() => server.close());
+
+  const device = new LocalDevice({
+    id: "dev-3",
+    key: localKeyBuffer(KEY),
+    ip: "127.0.0.1",
+    port,
+    version: "3.4",
+    log: () => {},
+    debug: false,
+  });
+
+  const seen = [];
+  device.on("socketConnect", () => seen.push("socketConnect"));
+  device.on("connect", () => seen.push("connect"));
+  device.on("disconnect", () => {});
+  device.on("error", () => {});
+
+  device.connect();
+  await new Promise((resolve) => setTimeout(resolve, 300));
+
+  assert.deepEqual(seen, ["socketConnect"], "a failed handshake must still prove the address reached a socket");
+  device.disconnect();
+});
+
 test("a device that never accepts a socket is not announced as connected", async (t) => {
   // A closed port: the connection is refused, which is an offline device rather
   // than a protocol problem, and must not look like a working connection.

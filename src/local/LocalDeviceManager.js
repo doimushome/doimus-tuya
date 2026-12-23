@@ -413,6 +413,10 @@ class LocalDeviceManager extends TuyaDeviceManager {
     let reachedSocket = false;
     let answered = false;
 
+    localDevice.on('socketConnect', () => {
+      reachedSocket = true;
+    });
+
     localDevice.on('connect', () => {
       reachedSocket = true;
       device.online = true;

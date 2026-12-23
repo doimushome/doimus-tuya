@@ -100,6 +100,11 @@ class LocalDevice extends EventEmitter {
     this.socket = net.createConnection({ host: this.ip, port: this.port }, () => {
       this.connecting = false;
       this.reconnectAttempts = 0;
+      // The socket is up, before any protocol handshake. The manager needs
+      // this separately from `connect` (which means the handshake succeeded):
+      // a hello that is closed during handshake is a protocol guess that
+      // failed, not an offline device.
+      this.emit('socketConnect');
       this._handleConnect();
     });
 
