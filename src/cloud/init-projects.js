@@ -39,6 +39,14 @@ function installReloginHandler(openAPI, dm, log, message, login) {
   });
 }
 
+// A failed login names the code and, when Tuya documents it, what it means.
+function logLoginFailure(res, log) {
+  log("error", `Login failed. code=${res.code}, msg=${res.msg}`);
+  if (TuyaOpenAPI.LOGIN_ERROR_MESSAGES[res.code]) {
+    log("error", TuyaOpenAPI.LOGIN_ERROR_MESSAGES[res.code]);
+  }
+}
+
 async function initCustomProject(api, options, log) {
   const { endpoint, accessId, accessKey, debug } = options;
   const debugMode = debug;
@@ -117,10 +125,7 @@ async function initCustomProject(api, options, log) {
   log("info", "Logging in with user.");
   res = await openAPI.customLogin(DEFAULT_USER, DEFAULT_USER);
   if (res.success === false) {
-    log("error", `Login failed. code=${res.code}, msg=${res.msg}`);
-    if (TuyaOpenAPI.LOGIN_ERROR_MESSAGES[res.code]) {
-      log("error", TuyaOpenAPI.LOGIN_ERROR_MESSAGES[res.code]);
-    }
+    logLoginFailure(res, log);
     return null;
   }
 
@@ -203,10 +208,7 @@ async function initHomeProject(api, options, log) {
     log,
   );
   if (res.success === false) {
-    log("error", `Login failed. code=${res.code}, msg=${res.msg}`);
-    if (TuyaOpenAPI.LOGIN_ERROR_MESSAGES[res.code]) {
-      log("error", TuyaOpenAPI.LOGIN_ERROR_MESSAGES[res.code]);
-    }
+    logLoginFailure(res, log);
     return null;
   }
 

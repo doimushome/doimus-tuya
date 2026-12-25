@@ -81,7 +81,6 @@ class TuyaHomeDeviceManager extends TuyaDeviceManager {
         status: [],
         online: true,
       };
-      scene.status.sort((a, b) => (a.code > b.code ? 1 : -1));
       scenes.push(scene);
     }
     return scenes;

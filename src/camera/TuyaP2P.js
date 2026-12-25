@@ -254,7 +254,6 @@ class TuyaP2P extends EventEmitter {
     // Video reassembly buffer
     this.videoBuf = Buffer.alloc(0);
     this._lastNalIdx = -1;
-    this._receivedAnyData = false;
   }
 
   // ─── Connection ──────────────────────────────────────────────────────────
@@ -407,7 +406,6 @@ class TuyaP2P extends EventEmitter {
 
   _onData(chunk) {
     this.recvBuf = Buffer.concat([this.recvBuf, chunk]);
-    this._receivedAnyData = true;
     // Emit raw data for streaming mode
     if (this.streaming) {
       // Log first few bytes of data to help diagnose missing frames.

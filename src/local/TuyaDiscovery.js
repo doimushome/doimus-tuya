@@ -46,7 +46,6 @@ class TuyaDiscovery extends EventEmitter {
   constructor(log, debug = false) {
     super();
     this.log = new PrefixLogger(log, 'TuyaDiscovery', debug);
-    this.debug = debug;
     this.sockets = [];
     this.discovered = new Map();
     this._closed = false;

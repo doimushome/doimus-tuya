@@ -130,7 +130,6 @@ class TuyaDeviceManager extends EventEmitter {
   constructor(api, debug = false) {
     super();
     this.api = api;
-    this.debug = debug;
     this.ownerIDs = [];
     this.devices = [];
     const log = this.api.log;

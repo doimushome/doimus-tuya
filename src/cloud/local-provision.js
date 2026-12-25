@@ -225,4 +225,4 @@ async function provisionDevices(dm, options) {
   return out;
 }
 
-module.exports = { provisionDevices, extractDps, hasDpIds, DP_MODEL_SOURCES };
+module.exports = { provisionDevices, extractDps, hasDpIds };

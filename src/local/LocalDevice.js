@@ -136,6 +136,16 @@ class LocalDevice extends EventEmitter {
     return parseFloat(this.version) || 0;
   }
 
+  // A connection that finished its handshake: announce it and ask for state
+  // straight away. Both paths (no handshake under 3.4, FINISH at 3.4+) land here.
+  _markConnected() {
+    this.connected = true;
+    this.emit('connect');
+    this._startPinging();
+    this.queryState();
+    if (this.forceDps.length > 0) this.updateDps(this.forceDps);
+  }
+
   _handleConnect() {
     const major = this._majorVersion();
     // Every connection negotiates its own session key. Carrying the previous one
@@ -157,11 +167,7 @@ class LocalDevice extends EventEmitter {
       return;
     }
 
-    this.connected = true;
-    this.emit('connect');
-    this._startPinging();
-    this.queryState();
-    if (this.forceDps.length > 0) this.updateDps(this.forceDps);
+    this._markConnected();
   }
 
   _handleData(data) {
@@ -341,11 +347,7 @@ class LocalDevice extends EventEmitter {
     // the session key derived just above. Tuya does not answer this message,
     // so transition immediately after writing it.
     this._sendCommand(5, hmac(remoteKey, this.key), this.key);
-    this.connected = true;
-    this.emit('connect');
-    this._startPinging();
-    this.queryState();
-    if (this.forceDps.length > 0) this.updateDps(this.forceDps);
+    this._markConnected();
   }
 
   _handleStatusUpdate(payload) {

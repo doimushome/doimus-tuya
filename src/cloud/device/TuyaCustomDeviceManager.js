@@ -3,8 +3,6 @@ const TuyaDeviceManager = require("../../shared/TuyaDeviceManager");
 class TuyaCustomDeviceManager extends TuyaDeviceManager {
   constructor(api, debug = false) {
     super(api, debug);
-    this.api = api;
-    this.debug = debug;
     this.mq.version = "2.0";
   }
 

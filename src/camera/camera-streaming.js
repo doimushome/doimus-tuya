@@ -508,7 +508,6 @@ async function startP2P(doimusID, tuyaDevice, ctx, log, api) {
       },
     });
 
-    let succeeded = false;
     p2p.on("frame", (jpeg) => {
       log(
         "debug",

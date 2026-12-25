@@ -351,6 +351,16 @@ function generateUUID(id) {
   ].join("-");
 }
 
+// The first value of `items[field]` that appears more than once, or null.
+function duplicateKey(items, field) {
+  const seen = new Set();
+  for (const item of items) {
+    if (seen.has(item[field])) return item[field];
+    seen.add(item[field]);
+  }
+  return null;
+}
+
 function validateConfig(options, log) {
   if (options.deviceOverrides) {
     for (const deviceOverride of options.deviceOverrides) {
@@ -375,39 +385,21 @@ function validateConfig(options, log) {
       }
     }
 
-    const idMap = new Map();
-    for (const item of options.deviceOverrides) {
-      if (idMap.has(item.id)) {
-        idMap.get(item.id).push(item);
-      } else {
-        idMap.set(item.id, [item]);
-      }
-    }
-    for (const [id, items] of idMap.entries()) {
-      if (items.length > 1) {
-        log(
-          "error",
-          `"deviceOverrides" conflict: "id" "${id}" must be unique.`,
-        );
-        return false;
-      }
+    const dupId = duplicateKey(options.deviceOverrides, "id");
+    if (dupId !== null) {
+      log(
+        "error",
+        `"deviceOverrides" conflict: "id" "${dupId}" must be unique.`,
+      );
+      return false;
     }
 
     for (const deviceOverride of options.deviceOverrides) {
       if (!deviceOverride.schema) continue;
-      const codeMap = new Map();
-      for (const item of deviceOverride.schema) {
-        if (codeMap.has(item.code)) {
-          codeMap.get(item.code).push(item);
-        } else {
-          codeMap.set(item.code, [item]);
-        }
-      }
-      for (const [code, items] of codeMap.entries()) {
-        if (items.length > 1) {
-          log("error", `"schema" conflict: "code" "${code}" must be unique.`);
-          return false;
-        }
+      const dupCode = duplicateKey(deviceOverride.schema, "code");
+      if (dupCode !== null) {
+        log("error", `"schema" conflict: "code" "${dupCode}" must be unique.`);
+        return false;
       }
     }
 

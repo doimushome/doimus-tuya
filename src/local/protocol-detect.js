@@ -9,9 +9,6 @@
  * then the newer key-exchanged protocols — and keep the first one that returns
  * real state. The winner is cached on the device so later connects go straight
  * there.
- *
- * Note: Tuya's "3.22" (device22) variant is not implemented by this plugin's
- * ProtocolFactory yet, so it is not a candidate.
  */
 const PROTOCOL_CANDIDATES = ["3.3", "3.1", "3.2", "3.4", "3.5"];
 

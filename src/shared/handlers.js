@@ -379,6 +379,16 @@ function releaseWakeBrokerIfIdle(ctx) {
   }
 }
 
+// Everything a relay teardown has to drop, for both the explicit `relay_stop`
+// and the stream-idle path.
+function stopRelay(deviceID, ctx, log) {
+  stopKeepAwake(deviceID, ctx);
+  releaseWakeBrokerIfIdle(ctx);
+  stopP2P(deviceID, ctx, log);
+  stopStreamAllocation(deviceID, ctx, log);
+  if (ctx._flushLatestStill) ctx._flushLatestStill(ctx, deviceID);
+}
+
 function startKeepAwake(deviceID, tuyaDevice, ctx, dm, log) {
   // The wake fans out over the OpenAPI open-iot-hub broker
   // (openapi-wake.js) on the renewable project credential —
@@ -557,11 +567,7 @@ async function handleWebRTCCommand(deviceID, value, tuyaDevice, ctx, dm, api, lo
 
   if (value.action === "relay_stop" || value.event === "relay_stop") {
     log("info", `[Relay] STOP device="${tuyaDevice.name}"`);
-    stopKeepAwake(deviceID, ctx);
-    releaseWakeBrokerIfIdle(ctx);
-    stopP2P(deviceID, ctx, log);
-    stopStreamAllocation(deviceID, ctx, log);
-    if (ctx._flushLatestStill) ctx._flushLatestStill(ctx, deviceID);
+    stopRelay(deviceID, ctx, log);
     return;
   }
 
@@ -643,11 +649,7 @@ async function handleWebRTCCommand(deviceID, value, tuyaDevice, ctx, dm, api, lo
     // Covers the relay path too: no _webrtcClients entry exists
     // there, so without this the keep-awake loop would keep
     // waking a battery camera nobody is watching.
-    stopKeepAwake(deviceID, ctx);
-    releaseWakeBrokerIfIdle(ctx);
-    stopP2P(deviceID, ctx, log);
-    stopStreamAllocation(deviceID, ctx, log);
-    if (ctx._flushLatestStill) ctx._flushLatestStill(ctx, deviceID);
+    stopRelay(deviceID, ctx, log);
     return;
   }
 

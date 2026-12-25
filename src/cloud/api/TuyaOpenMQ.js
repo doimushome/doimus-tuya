@@ -19,7 +19,6 @@ const MAX_RETRY_DELAY = 120000; // 2 minutes
 class TuyaOpenMQ {
   constructor(api, log = console, debug = false, forceIPv4 = false) {
     this.api = api;
-    this.debug = debug;
     this.forceIPv4 = forceIPv4;
     this.version = "1.0";
     this.messageListeners = new Set();
@@ -48,6 +47,12 @@ class TuyaOpenMQ {
 
   stop() {
     this.running = false;
+    this._teardown();
+  }
+
+  // Drop the current session: timers gone, the client ended and deaf, the
+  // config forgotten. stop() and _connect() both need exactly this.
+  _teardown() {
     this._clearTimers();
     if (this.client) {
       const c = this.client;
@@ -101,15 +106,7 @@ class TuyaOpenMQ {
     this._connecting = true;
 
     // Clean up previous connection completely (like reference's this.stop())
-    this._clearTimers();
-    if (this.client) {
-      const c = this.client;
-      this.client = null;
-      c.removeAllListeners();
-      const r = c.end(true);
-      if (r && typeof r.catch === "function") r.catch(() => {});
-    }
-    this.config = null;
+    this._teardown();
 
     let res;
     try {
@@ -190,9 +187,8 @@ class TuyaOpenMQ {
     };
 
     if (this.forceIPv4) {
-      opts.lookup = (hostname, options, callback) => {
+      opts.lookup = (hostname, _opts, callback) =>
         dns.lookup(hostname, { family: 4 }, callback);
-      };
     }
 
     // Required here rather than at module load: the local-only deployment never

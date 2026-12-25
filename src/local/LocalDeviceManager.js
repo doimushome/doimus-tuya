@@ -79,7 +79,6 @@ class LocalDeviceManager extends TuyaDeviceManager {
     this.discoveredDevices = new Map();
     this._hubChildren = new Map();
     this._discoveryTimer = null;
-    this._discoveryPhaseActive = false;
 
     this.discovery.on('discover', (result) => this._onDiscovered(result));
   }
@@ -817,9 +816,7 @@ class LocalDeviceManager extends TuyaDeviceManager {
   _startDiscoveryPhase() {
     return new Promise((resolve) => {
       const timeout = (this.localConfig.discoverTimeout || 30) * 1000;
-      this._discoveryPhaseActive = true;
       this._discoveryTimer = setTimeout(() => {
-        this._discoveryPhaseActive = false;
         // The window is over and the LAN has been mapped: let the probe drop to
         // its long idle cadence instead of broadcasting every few seconds.
         this.discovery.backOff();

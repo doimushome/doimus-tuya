@@ -101,7 +101,6 @@ class WebRTCSignaling {
     this._answered = false;
     this._offerTimer = null;
     this._pendingOffer = null;
-    this._lastOffer = null;
   }
 
   on(event, handler) {
@@ -274,7 +273,6 @@ class WebRTCSignaling {
     }
     this.sessionId = this.sessionId || newSessionId();
     this._answered = false;
-    this._lastOffer = { sdp, streamType };
     this._publishOffer(sdp, streamType);
     this.log(
       "info",

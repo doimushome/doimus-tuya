@@ -63,23 +63,23 @@ function applySchemaOverride(device, options) {
   }
 }
 
-function tuyaTempToKelvin(tuyaValue, schemaProp) {
+// The DP's own min/max, divided by its scale — the range the handler works in.
+function tempRange(schemaProp) {
   const min = schemaProp?.min ?? 0;
   const max = schemaProp?.max ?? 1000;
   const scale = schemaProp?.scale != null ? Math.pow(10, schemaProp.scale) : 1;
-  const tuyaMin = min / scale;
-  const tuyaMax = max / scale;
+  return { tuyaMin: min / scale, tuyaMax: max / scale };
+}
+
+function tuyaTempToKelvin(tuyaValue, schemaProp) {
+  const { tuyaMin, tuyaMax } = tempRange(schemaProp);
   const t = Math.max(tuyaMin, Math.min(tuyaMax, Number(tuyaValue)));
   const normalized = (t - tuyaMin) / (tuyaMax - tuyaMin);
   return Math.round(2700 + normalized * (6500 - 2700));
 }
 
 function kelvinToTuyaTemp(kelvin, schemaProp) {
-  const min = schemaProp?.min ?? 0;
-  const max = schemaProp?.max ?? 1000;
-  const scale = schemaProp?.scale != null ? Math.pow(10, schemaProp.scale) : 1;
-  const tuyaMin = min / scale;
-  const tuyaMax = max / scale;
+  const { tuyaMin, tuyaMax } = tempRange(schemaProp);
   const normalized = (kelvin - 2700) / (6500 - 2700);
   return Math.round(
     tuyaMin + Math.max(0, Math.min(1, normalized)) * (tuyaMax - tuyaMin),
