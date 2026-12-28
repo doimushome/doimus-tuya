@@ -1171,8 +1171,8 @@ test("buildUiDescriptor — blind emits position slider + control segment", () =
   assert.ok(control, "blind descriptor includes a control segment");
   assert.deepEqual(
     control.options.map((o) => o.value),
-    ["open", "stop", "close"],
-    "control segment offers open/stop/close",
+    ["close", "stop", "open"],
+    "control segment offers close/stop/open",
   );
 });
 

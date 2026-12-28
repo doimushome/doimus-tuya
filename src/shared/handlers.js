@@ -64,8 +64,8 @@ function buildUiDescriptor(type, capabilities) {
     { value: 0, label: "Off" }, { value: 1, label: "Heat" },
     { value: 2, label: "Cool" }, { value: 3, label: "Auto" },
   ];
-  const BLIND_CONTROL = [{ value: "open", label: "Open" }, { value: "stop", label: "Stop" }, { value: "close", label: "Close" }];
-  const BLIND_POSITION = [{ value: 100, label: "Open" }, { value: 0, label: "Close" }];
+  const BLIND_CONTROL = [{ value: "close", label: "Close" }, { value: "stop", label: "Stop" }, { value: "open", label: "Open" }];
+  const BLIND_POSITION = [{ value: 0, label: "Close" }, { value: 100, label: "Open" }];
   const ROBOT_CONTROL = [
     { value: "forward", label: "Forward" },
     { value: "turn_left", label: "Left" },
