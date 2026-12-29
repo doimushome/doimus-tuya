@@ -1646,6 +1646,14 @@ module.exports = {
       ["_streamAllocProcs", "killMap"],
       ["_motionTimers", "timeoutMap"],
       ["_motionCoalesce", "coalesceMap"],
+      ["_awakeWaiters", "awakeWaiters"],
+      ["_streamAllocEpoch", "clear"],
+      ["_p2pLan", "clear"],
+      ["_p2pEpoch", "clear"],
+      ["_p2pRejected", "clear"],
+      ["_cameraAwake", "clear"],
+      ["_latestStills", "clear"],
+      ["cameraShadow", "clear"],
       ["_onlineSnapshotTimers", "timeoutMap"],
       ["_onlineFalseTimers", "timeoutMap"],
       ["_pendingCommandBatches", "clear"],
@@ -1687,6 +1695,17 @@ module.exports = {
           for (const entry of value.values()) {
             clearTimeout(entry.timer);
             clearTimeout(entry.asyncTimer);
+          }
+          value.clear();
+          break;
+        case "awakeWaiters":
+          if (!value) break;
+          for (const list of value.values()) {
+            for (const entry of list) {
+              try {
+                entry.release("cancelled");
+              } catch (_) { /* cleanup */ }
+            }
           }
           value.clear();
           break;
